@@ -1285,7 +1285,7 @@
         let codeInterval = null;
 
         function setupOtpInputs() {
-            const boxes = document.querySelectorAll('.otp-box');
+            const boxes = document.querySelectorAll('#otpBoxContainer .otp-box') /* registration code boxes only; .otp-box also matches the Forgot Password boxes */;
             boxes.forEach((box, idx) => {
                 box.addEventListener('input', (e) => {
                     const val = e.target.value.replace(/[^0-9]/g, '');
@@ -1336,7 +1336,7 @@
         }
 
         function getOtpCode() {
-            const boxes = document.querySelectorAll('.otp-box');
+            const boxes = document.querySelectorAll('#otpBoxContainer .otp-box') /* registration code boxes only; .otp-box also matches the Forgot Password boxes */;
             let code = '';
             boxes.forEach(b => { code += (b.value || '').trim(); });
             return code;
@@ -1354,7 +1354,7 @@
             if (modal) modal.classList.add('active');
 
             // Reset digit boxes and focus first
-            const boxes = document.querySelectorAll('.otp-box');
+            const boxes = document.querySelectorAll('#otpBoxContainer .otp-box') /* registration code boxes only; .otp-box also matches the Forgot Password boxes */;
             boxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
             setTimeout(() => {
                 if (boxes[0]) boxes[0].focus();

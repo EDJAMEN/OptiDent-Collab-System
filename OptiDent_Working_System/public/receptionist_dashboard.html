@@ -868,7 +868,7 @@
                     <span>Billing & Invoices</span>
                     <span style="margin-left: auto; font-size: 9px; background: #EEF2FF; color: #4F46E5; padding: 2px 6px; border-radius: 4px; font-weight: 700;">Granted</span>
                 </a>
-                <a href="javascript:void(0)" class="nav-item" id="navItemServices" data-tab="services" data-perm="services.manage" style="display: none;" onclick="switchTab('services', this); return false;">
+                <a href="javascript:void(0)" class="nav-item" id="navItemServices" data-tab="services" data-perm="services.manage" style="display: none;" onclick="switchTab('prices', this); return false;">
                     <i class='bx bx-folder-plus'></i>
                     <span>Service Catalog</span>
                     <span style="margin-left: auto; font-size: 9px; background: #EEF2FF; color: #4F46E5; padding: 2px 6px; border-radius: 4px; font-weight: 700;">Granted</span>
@@ -887,6 +887,12 @@
                 <a href="javascript:void(0)" class="nav-item" data-tab="uploadreports" onclick="switchTab('uploadreports', this); return false;">
                     <i class='bx bx-file'></i>
                     <span>Upload Reports</span>
+                </a>
+
+                <!-- My Permissions: lists the Role Permissions the Super Admin granted to this account (opens rolePermissionsModal) -->
+                <a href="javascript:void(0)" class="nav-item" id="navItemMyPermissions" onclick="openRolePermissionsModal(); return false;">
+                    <i class='bx bx-shield-quarter'></i>
+                    <span>My Permissions</span>
                 </a>
 
                 <a href="javascript:void(0)" class="nav-item" data-tab="profile" onclick="switchTab('profile', this); return false;">
@@ -1653,6 +1659,36 @@
                             <button type="button" class="btn-rec btn-rec-primary" onclick="addRecProcedure(this)" style="margin-top: 10px; padding: 9px 18px; font-size: 13px;">
                                 <i class='bx bx-plus'></i> Add Procedure
                             </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+<!-- ── TAB: STAFF DIRECTORY (User Management permissions granted by the Super Admin) ── -->
+            <section id="tab-delegatedUsers" class="tab-section">
+                <div style="max-width: 1000px;">
+                    <div class="content-card">
+                        <h3 style="margin: 0 0 6px 0; font-size: 16px; font-weight: 800; color: var(--rec-text);">Staff Directory</h3>
+                        <p style="font-size: 12px; color: var(--rec-text-muted); margin: 0 0 12px 0;">Actions here follow the User Management permissions the Super Admin granted your role. Administrator accounts can only be changed by an administrator.</p>
+                        <input id="staffDirSearch" type="text" placeholder="Search name or email" oninput="renderStaffDirectory()" style="width: 100%; max-width: 320px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                        <div id="staffDirList" style="overflow-x: auto;"></div>
+                        <div id="staffDirForm" style="display: none; margin-top: 16px; border-top: 1px solid #e2e8f0; padding-top: 14px;">
+                            <div id="staffDirFormTitle" style="font-weight: 800; font-size: 14px; color: var(--rec-text); margin-bottom: 8px;">Add User</div>
+                            <input type="hidden" id="staffDirEditId">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
+                                <input id="staffDirName" type="text" maxlength="120" placeholder="Full name" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                <input id="staffDirEmail" type="email" maxlength="160" placeholder="Email address" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                <input id="staffDirPhone" type="text" maxlength="30" placeholder="Phone (optional)" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                <select id="staffDirRole" style="padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;">
+                                    <option value="patient">Patient</option>
+                                    <option value="receptionist">Receptionist</option>
+                                    <option value="doctor">Doctor</option>
+                                </select>
+                            </div>
+                            <div style="margin-top: 10px; display: flex; gap: 8px;">
+                                <button type="button" id="staffDirSaveBtn" class="btn-rec btn-rec-primary" onclick="saveStaffUser(this)" style="padding: 9px 18px; font-size: 13px;"><i class='bx bx-save'></i> Save</button>
+                                <button type="button" class="btn-rec btn-rec-secondary" onclick="resetStaffForm()" style="padding: 9px 18px; font-size: 13px;">Clear</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -3229,16 +3265,130 @@
 
             // Dynamically manage sidebar navigation items
             const billingNav = document.getElementById('navItemBilling');
-            if (billingNav) billingNav.style.display = keys.includes('billing.view') ? 'flex' : 'none';
+            // shortcut: there is no billing page or billing API yet, so the item stays hidden even when billing.view is granted; show it once a billing tab exists
+            if (billingNav) billingNav.style.display = 'none';
 
             const servicesNav = document.getElementById('navItemServices');
             if (servicesNav) servicesNav.style.display = (keys.includes('services.manage') || keys.includes('services.view')) ? 'flex' : 'none';
 
             const usersNav = document.getElementById('navItemUsers');
-            if (usersNav) usersNav.style.display = (keys.includes('users.create') || keys.includes('users.edit')) ? 'flex' : 'none';
+            // Staff Directory appears for any User Management permission the Super Admin granted
+            if (usersNav) usersNav.style.display = ['users.view', 'users.create', 'users.edit', 'users.toggle_status', 'users.delete', 'users_view', 'users_create', 'users_edit', 'users_delete'].some(k => keys.includes(k)) ? 'flex' : 'none';
 
             // Dynamically synchronize available report categories based on Super Admin RBAC permissions
             updateReceptionistReportCategories(keys);
+        }
+
+
+        // ── Staff Directory: User Management actions granted by the Super Admin (users.view/create/edit/toggle_status/delete) ──
+        let staffDirUsers = [];
+        // True when the Super Admin granted this role the permission (dotted or underscore key)
+        function hasPerm(key) {
+            const keys = (userPermissionsData && userPermissionsData.permission_keys) || [];
+            return keys.includes(key) || keys.includes(key.replace('.', '_'));
+        }
+        async function loadStaffDirectory() {
+            const list = document.getElementById('staffDirList');
+            const form = document.getElementById('staffDirForm');
+            if (form) form.style.display = (hasPerm('users.create') || hasPerm('users.edit')) ? 'block' : 'none';
+            if (!hasPerm('users.view')) {
+                staffDirUsers = [];
+                if (list) list.innerHTML = '<div style="color: var(--rec-text-muted); font-size: 12px; padding: 1rem;">Your role can add users but was not granted "View Users", so the list is hidden.</div>';
+                return;
+            }
+            if (list) list.innerHTML = '<div style="font-size: 12px; padding: 1rem;">Loading users...</div>';
+            try {
+                const res = await fetch('api/admin/get_users.php');
+                const data = await res.json();
+                if (data.status !== 'success') throw new Error(data.message || 'Failed to load users.');
+                staffDirUsers = data.users || [];
+                renderStaffDirectory();
+            } catch (err) {
+                if (list) list.innerHTML = '<div style="color: #dc2626; font-size: 12px; padding: 1rem;">' + escapeHtml(err.message) + '</div>';
+            }
+        }
+        function renderStaffDirectory() {
+            const list = document.getElementById('staffDirList');
+            if (!list || !hasPerm('users.view')) return;
+            const q = (document.getElementById('staffDirSearch')?.value || '').toLowerCase();
+            const rows = staffDirUsers.filter(u => !q || (u.full_name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
+            const isAdmin = u => u.is_master || ['super_admin', 'admin'].includes(u.role);
+            const btn = (label, cls, fn) => '<button type="button" class="btn-rec ' + cls + ' btn-rec-sm" style="font-size: 11px; margin-right: 4px;" onclick="' + fn + '">' + label + '</button>';
+            list.innerHTML = rows.length ? '<table style="width: 100%; border-collapse: collapse; font-size: 12px;"><thead><tr style="text-align: left; border-bottom: 1px solid #e2e8f0;"><th style="padding: 8px;">Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
+                rows.map(u => {
+                    const id = escapeHtml(String(u.id || u._id || ''));
+                    let actions = '';
+                    if (!isAdmin(u)) {
+                        if (hasPerm('users.edit')) actions += btn('Edit', 'btn-rec-secondary', "editStaffUser('" + id + "')");
+                        if (hasPerm('users.toggle_status')) actions += btn((u.status === 'active' ? 'Suspend' : 'Activate'), 'btn-rec-secondary', "toggleStaffStatus('" + id + "')");
+                        if (hasPerm('users.delete')) actions += btn('Delete', 'btn-rec-secondary', "deleteStaffUser('" + id + "')");
+                    }
+                    return '<tr style="border-bottom: 1px solid #f1f5f9;"><td style="padding: 8px;">' + escapeHtml(u.full_name || '') + '</td><td>' + escapeHtml(u.email || '') + '</td><td>' + escapeHtml(u.role || '') + '</td><td>' + escapeHtml(u.status || '') + '</td><td>' + (actions || '<span style="color: var(--rec-text-muted);">-</span>') + '</td></tr>';
+                }).join('') + '</tbody></table>'
+                : '<div style="color: var(--rec-text-muted); font-size: 12px; padding: 1rem;">No users found.</div>';
+        }
+        function resetStaffForm() {
+            ['staffDirEditId', 'staffDirName', 'staffDirEmail', 'staffDirPhone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            document.getElementById('staffDirEmail').disabled = false;
+            document.getElementById('staffDirRole').value = 'patient';
+            document.getElementById('staffDirFormTitle').textContent = 'Add User';
+            document.getElementById('staffDirSaveBtn').style.display = hasPerm('users.create') ? '' : 'none';
+        }
+        function editStaffUser(id) {
+            const u = staffDirUsers.find(x => String(x.id || x._id) === id);
+            if (!u) return;
+            document.getElementById('staffDirEditId').value = id;
+            document.getElementById('staffDirName').value = u.full_name || '';
+            document.getElementById('staffDirEmail').value = u.email || '';
+            document.getElementById('staffDirEmail').disabled = true; // email is the login; not editable here
+            document.getElementById('staffDirPhone').value = u.phone === 'N/A' ? '' : (u.phone || '');
+            document.getElementById('staffDirRole').value = ['patient', 'receptionist', 'doctor'].includes(u.role) ? u.role : 'patient';
+            document.getElementById('staffDirFormTitle').textContent = 'Edit User: ' + (u.full_name || u.email);
+            document.getElementById('staffDirSaveBtn').style.display = '';
+            document.getElementById('staffDirForm').scrollIntoView({ behavior: 'smooth' });
+        }
+        async function postStaff(url, body) {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status !== 'success') throw new Error(data.message || 'Request failed.');
+            return data;
+        }
+        async function saveStaffUser(btn) {
+            const id = document.getElementById('staffDirEditId').value;
+            const body = {
+                full_name: document.getElementById('staffDirName').value.trim(),
+                phone: document.getElementById('staffDirPhone').value.trim(),
+                role: document.getElementById('staffDirRole').value
+            };
+            if (!body.full_name) return showToast('error', 'Full name is required.');
+            if (btn) btn.disabled = true;
+            try {
+                if (id) {
+                    const data = await postStaff('api/admin/update_user.php', { ...body, id });
+                    showToast('success', data.message || 'User updated.');
+                } else {
+                    body.email = document.getElementById('staffDirEmail').value.trim();
+                    if (!body.email) throw new Error('Email is required.');
+                    const data = await postStaff('api/admin/create_user.php', body);
+                    showToast('success', data.message || 'User created.');
+                }
+                resetStaffForm();
+                loadStaffDirectory();
+            } catch (err) {
+                showToast('error', err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        async function toggleStaffStatus(id) {
+            try { const data = await postStaff('api/admin/toggle_user_status.php', { id }); showToast('success', data.message); loadStaffDirectory(); }
+            catch (err) { showToast('error', err.message); }
+        }
+        async function deleteStaffUser(id) {
+            const u = staffDirUsers.find(x => String(x.id || x._id) === id);
+            if (!confirm('Delete ' + ((u && (u.full_name || u.email)) || 'this user') + '? The record moves to the Recovery Vault.')) return;
+            try { const data = await postStaff('api/admin/delete_user.php', { id, reason: 'Deleted by front desk (delegated)' }); showToast('success', data.message); loadStaffDirectory(); }
+            catch (err) { showToast('error', err.message); }
         }
 
         function openRolePermissionsModal() {
@@ -5162,6 +5312,9 @@
                 loadDoctorScheduleSlots();
             } else if (tabId === 'reports') {
                 loadReceptionistReports();
+            } else if (tabId === 'delegatedUsers') {
+                resetStaffForm();
+                loadStaffDirectory(); // Staff Directory: users the Super Admin let this role manage
             }
         }
 

@@ -19,7 +19,51 @@ import { INTEGRATION_FIELDS, cleanIntegrationInput } from '../../public/js/integ
 
 const router = express.Router();
 
-router.use(requireAuth(['super_admin', 'admin']));
+// Admin routes: super_admin and admin always pass. Other staff (receptionist, doctor) pass only on the
+// user-management routes below, and only when the Super Admin granted their role the matching
+// permission on the Role Permissions screen (roles_permissions collection).
+const ADMIN_ROLES = ['super_admin', 'admin'];
+const DELEGATED_ROUTE_PERMISSIONS = {
+    'GET /get_users': ['users.view', 'users_view'],
+    'POST /create_user': ['users.create', 'users_create'],
+    'POST /update_user': ['users.edit', 'users_edit'],
+    'POST /toggle_user_status': ['users.toggle_status'],
+    'POST /delete_user': ['users.delete', 'users_delete'],
+};
+async function roleHasAnyPermission(role, keys) {
+    const rows = await dbClient.find('roles_permissions', {});
+    return rows.some(r => keys.includes(r.key || r.permission_key) && (r.roles || []).map(x => String(x).toLowerCase()).includes(role));
+}
+router.use(async (req, res, next) => {
+    const s = req.session;
+    const role = String(s?.role || '').toLowerCase();
+    if (!s || !s.email || !role || ADMIN_ROLES.includes(role) || s.is_master) return requireAuth(ADMIN_ROLES)(req, res, next);
+    const keys = DELEGATED_ROUTE_PERMISSIONS[`${req.method} ${req.path}`];
+    try {
+        if (keys && await roleHasAnyPermission(role, keys)) {
+            req.delegated = true; // checked by delegatedBlock() so non-admins cannot touch admin accounts
+            return requireAuth([role])(req, res, next);
+        }
+    } catch (err) {
+        console.error('Permission check error:', err);
+        return res.status(500).json({ status: 'error', message: 'Failed to check permissions.' });
+    }
+    return res.status(403).json({ status: 'forbidden', message: 'Access denied. The Super Admin has not granted your role this permission.' });
+});
+
+// Roles a non-admin (delegated) user may create or assign
+const DELEGABLE_ROLES = ['patient', 'receptionist', 'staff', 'doctor'];
+/** For delegated (non-admin) callers: refuse admin targets and admin role grants. Returns an error message or null. */
+function delegatedBlock(req, targetUser, newRole) {
+    if (!req.delegated) return null;
+    if (targetUser && (targetUser.is_master || ADMIN_ROLES.includes(String(targetUser.role || '').toLowerCase()))) {
+        return 'Only an administrator can change an administrator account.';
+    }
+    if (newRole && !DELEGABLE_ROLES.includes(String(newRole).toLowerCase())) {
+        return 'You can only assign the patient, receptionist or doctor role.';
+    }
+    return null;
+}
 
 /**
  * SA-003: Get All Users
@@ -95,6 +139,9 @@ router.post('/create_user', async (req, res) => {
         if (!fullName || !email) {
             return res.status(400).json({ status: 'error', message: 'Full name and email are required.' });
         }
+        // Delegated staff cannot create administrator accounts
+        const createBlock = delegatedBlock(req, null, role);
+        if (createBlock) return res.status(403).json({ status: 'forbidden', message: createBlock });
 
         const existing = await dbClient.findOne('users', { email });
         if (existing) {
@@ -158,6 +205,9 @@ router.post('/update_user', async (req, res) => {
 
         const existingUser = await dbClient.findOne('users', query);
         if (!existingUser) return res.status(404).json({ status: 'error', message: 'User not found.' });
+        // Delegated staff cannot edit admins, grant admin roles, or set another user's password
+        const editBlock = delegatedBlock(req, existingUser, body.role) || (req.delegated && body.password ? 'Only an administrator can set another user\'s password.' : null);
+        if (editBlock) return res.status(403).json({ status: 'forbidden', message: editBlock });
 
         const updateData = {
             updated_at: new Date(Date.now() + 8 * 3600000).toISOString().replace('T', ' ').slice(0, 19)
@@ -196,6 +246,9 @@ router.post('/delete_user', async (req, res) => {
         if (user.is_master) {
             return res.status(403).json({ status: 'error', message: 'Master Administrator account cannot be deleted.' });
         }
+        // Delegated staff cannot delete administrator accounts
+        const deleteBlock = delegatedBlock(req, user);
+        if (deleteBlock) return res.status(403).json({ status: 'forbidden', message: deleteBlock });
 
         const reason = (req.body.reason || 'Deactivated by Super Admin').trim();
         await dbClient.updateOne('users', query, {
@@ -227,6 +280,9 @@ router.post('/toggle_user_status', async (req, res) => {
 
         const user = await dbClient.findOne('users', query);
         if (!user) return res.status(404).json({ status: 'error', message: 'User not found.' });
+        // Delegated staff cannot suspend administrator accounts
+        const toggleBlock = delegatedBlock(req, user);
+        if (toggleBlock) return res.status(403).json({ status: 'forbidden', message: toggleBlock });
 
         const newStatus = (user.status || 'active').toLowerCase() === 'active' ? 'inactive' : 'active';
         await dbClient.updateOne('users', query, {
