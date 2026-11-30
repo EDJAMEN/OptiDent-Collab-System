@@ -1,0 +1,10 @@
+{
+  "name": "optident-frontend",
+  "version": "1.0.0",
+  "description": "OptiDent frontend pages (served separately from the backend API)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

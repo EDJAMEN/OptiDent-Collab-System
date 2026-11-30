@@ -1,0 +1,8 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+*.log
+database_mongo_storage.json
+optident-clinic-*.json
+*service-account*.json
