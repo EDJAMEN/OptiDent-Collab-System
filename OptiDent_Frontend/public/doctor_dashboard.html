@@ -402,6 +402,26 @@
         }
 
         @media (max-width: 768px) {
+            .portal-layout {
+                flex-direction: column;
+            }
+            .doctor-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--doctor-border);
+                padding: 1rem;
+            }
+            .doctor-sidebar .nav-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .doctor-main {
+                width: 100%;
+                padding: 1rem;
+            }
             .form-row-2col {
                 grid-template-columns: 1fr;
             }
