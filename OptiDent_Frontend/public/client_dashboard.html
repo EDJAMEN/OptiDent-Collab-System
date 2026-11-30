@@ -323,8 +323,12 @@
 
         .table-responsive {
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid var(--pat-border);
             border-radius: 10px;
+        }
+        @media (max-width: 600px) {
+            .pat-table th, .pat-table td { padding: 10px; font-size: 12.5px; }
         }
 
         .pat-table {
