@@ -1164,9 +1164,17 @@
         @media (max-width: 600px) {
             .pat-nav-container { padding: 0.75rem 1rem; }
             .pat-brand { flex-wrap: wrap; gap: 8px; }
+            .pat-header-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+            .pat-header-actions > .btn-pat-primary { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+            .pat-header-actions > div { flex: 1 1 100%; justify-content: space-between; padding-left: 0 !important; border-left: none !important; padding-top: 6px; border-top: 1px solid var(--pat-border); min-width: 0; }
+            .pat-header-actions .nav-profile-clickable { padding: 4px 2px !important; min-width: 0; flex: 1; }
+            #navPatientName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
             .pat-container { margin: 1rem auto; padding: 0 0.85rem; }
             .welcome-hero { padding: 1.1rem; margin-bottom: 1.15rem; gap: 0.75rem; }
+            .tab-btn { padding: 8px 12px; font-size: 12px; }
             .content-card { padding: 1rem; border-radius: 12px; margin-bottom: 1rem; }
+            .pat-table th { font-size: 10px; padding: 9px 10px; }
+            .pat-table td[colspan] { display: block; width: calc(100vw - 68px); max-width: 100%; box-sizing: border-box; position: sticky; left: 0; text-align: center !important; padding: 1.5rem 0.75rem !important; white-space: normal; }
             .client-cal-weekdays { font-size: 9.5px; }
             .client-cal-grid { gap: 3px; }
             .client-cal-cell { min-height: 54px; padding: 3px; border-radius: 6px; }
