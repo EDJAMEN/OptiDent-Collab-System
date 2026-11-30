@@ -3360,3 +3360,27 @@ button {
 [data-theme="dark"] [style*="background:#ffffff"] {
     background-color: #111B2E !important;
 }
+
+/* ── Global Focus-Visible Accessibility & Scrollbar Polish ───────────────── */
+:is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.28);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(14, 177, 177, 0.55);
+}
