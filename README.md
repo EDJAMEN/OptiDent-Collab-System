@@ -1,5 +1,5 @@
 ﻿<p align="center">
-  <img src="docs/banner.svg" alt="OptiDent Dental Clinic Management System" width="100%">
+  <img src="docs/logo.png" alt="OptiDent logo" width="420">
 </p>
 
 <p align="center">
