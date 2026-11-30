@@ -33,6 +33,10 @@
             --pat-primary-light: rgba(14, 177, 177, 0.12);
         }
 
+        html, body {
+            overflow-x: hidden;
+        }
+
         body {
             background-color: var(--pat-bg);
             color: var(--pat-text);
@@ -112,6 +116,18 @@
         @media (max-width: 540px) {
             .form-grid-2 {
                 grid-template-columns: 1fr;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+                margin-bottom: 1.25rem;
+            }
+            .metric-card {
+                padding: 1rem;
+            }
+            .slot-grid-container {
+                grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+                gap: 6px;
             }
         }
         .form-group {
@@ -254,7 +270,10 @@
             gap: 8px;
             border-bottom: 1px solid var(--pat-border);
             margin-bottom: 1.5rem;
+            padding-bottom: 8px;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
         }
 
         .tab-btn {
@@ -308,8 +327,12 @@
 
         .table-responsive {
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             border: 1px solid var(--pat-border);
             border-radius: 10px;
+        }
+        @media (max-width: 600px) {
+            .pat-table th, .pat-table td { padding: 10px; font-size: 12.5px; }
         }
 
         .pat-table {
@@ -993,6 +1016,7 @@
             left: 0;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             background: rgba(0, 0, 0, 0.4);
             backdrop-filter: blur(2px);
             z-index: 1300;
@@ -1122,7 +1146,7 @@
         }
         .services-price-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
             gap: 14px;
             max-height: 480px;
             overflow-y: auto;
@@ -1137,6 +1161,31 @@
         #appointmentQRModal .qr-code-wrapper img, #appointmentQRModal .qr-code-wrapper canvas { max-width: 100%; height: auto; }
         #appointmentQRModal .flex-between { flex-wrap: wrap; gap: 8px; }
         #appointmentQRModal .modal-dialog > div:last-child { flex-wrap: wrap; }
+        @media (max-width: 600px) {
+            .pat-nav-container { padding: 0.75rem 1rem; }
+            .pat-brand { flex-wrap: wrap; gap: 8px; }
+            .pat-header-actions { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+            .pat-header-actions > .btn-pat-primary { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
+            .pat-header-actions > div { flex: 1 1 100%; justify-content: space-between; padding-left: 0 !important; border-left: none !important; padding-top: 6px; border-top: 1px solid var(--pat-border); min-width: 0; }
+            .pat-header-actions .nav-profile-clickable { padding: 4px 2px !important; min-width: 0; flex: 1; }
+            #navPatientName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+            .pat-container { margin: 1rem auto; padding: 0 0.85rem; }
+            .welcome-hero { padding: 1.1rem; margin-bottom: 1.15rem; gap: 0.75rem; }
+            .tab-btn { padding: 8px 12px; font-size: 12px; }
+            .content-card { padding: 1rem; border-radius: 12px; margin-bottom: 1rem; }
+            .pat-table th { font-size: 10px; padding: 9px 10px; }
+            .pat-table td[colspan] { display: block; width: calc(100vw - 68px); max-width: 100%; box-sizing: border-box; position: sticky; left: 0; text-align: center !important; padding: 1.5rem 0.75rem !important; white-space: normal; }
+            .client-cal-weekdays { font-size: 9.5px; }
+            .client-cal-grid { gap: 3px; }
+            .client-cal-cell { min-height: 54px; padding: 3px; border-radius: 6px; }
+            .client-cal-event-chip { font-size: 8.5px; padding: 2px 3px; word-break: break-word; }
+            .toast-banner { left: 12px; right: 12px; bottom: 14px; max-width: calc(100vw - 24px); }
+            .modal-overlay { padding: 0.65rem; }
+            .modal-dialog, .modal-card { padding: 1.15rem !important; border-radius: 14px; max-height: 92dvh; }
+            .qr-pass-card { padding: 14px; }
+            #appointmentQRModal .qr-pass-card > div:last-child { grid-template-columns: 1fr !important; }
+            #otpCodeInput { max-width: 100%; box-sizing: border-box; }
+        }
     </style>
     <script src="js/liveReload.js"></script>
 </head>
@@ -1404,7 +1453,7 @@
                     </button>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
                     <!-- Personal Info Card with Edit Profile -->
                     <div style="background: var(--pat-bg); border: 1px solid var(--pat-border); border-radius: 12px; padding: 1.25rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--pat-border); padding-bottom: 8px;">
@@ -1450,7 +1499,7 @@
                 </div>
 
                 <!-- Allergies, Medications & Precautions Grid -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1.5rem;">
                     <!-- Drug & Environmental Allergies -->
                     <div style="background: var(--pat-bg); border: 1px solid var(--pat-border); border-radius: 12px; padding: 1.25rem;">
                         <h4 style="margin: 0 0 10px 0; font-size: 13px; font-weight: 800; color: #DC2626; text-transform: uppercase; display: flex; align-items: center; gap: 6px;">
@@ -1782,7 +1831,7 @@
             </div>
 
             <!-- Diagnosis & Category Highlight -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 12px;">
                 <div class="record-card-box">
                     <div class="record-section-title"><i class='bx bx-pulse'></i> Primary Clinical Diagnosis</div>
                     <div id="recDiagnosis" style="font-size: 13px; font-weight: 700; color: var(--pat-text-main);">--</div>
@@ -1814,7 +1863,7 @@
             </div>
 
             <!-- Anesthesia & Vital Signs (if present) -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 12px;">
                 <div class="record-card-box" id="recAnesthesiaBox">
                     <div class="record-section-title"><i class='bx bx-injection'></i> Local Anesthesia Administered</div>
                     <div id="recAnesthesia" style="font-size: 12px; color: var(--pat-text);">None required / Not recorded</div>
@@ -1826,7 +1875,7 @@
             </div>
 
             <!-- Prescription & Post-Op Instructions -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 1.25rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 1.25rem;">
                 <div class="record-card-box" style="border-left: 3px solid #0EB1B1;">
                     <div class="record-section-title"><i class='bx bx-capsule'></i> Prescribed Medications</div>
                     <div id="recPrescription" style="font-size: 12px; color: var(--pat-text); white-space: pre-wrap;">
@@ -1911,7 +1960,7 @@
                 </div>
 
                 <!-- Allergies & Medications -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin-bottom: 12px;">
                     <div class="record-card-box">
                         <div class="record-section-title"><i class='bx bx-shield-x'></i> Drug Allergies &amp; Safety Alerts</div>
                         <div id="dosAllergiesList" style="margin-top: 6px; font-size: 12px;">
@@ -2246,7 +2295,7 @@
     <!-- ── MODAL: COMPLETE DENTAL SERVICES & PRICE GUIDE ─────────── -->
     <div id="servicesPriceModal" class="modal-overlay" style="z-index: 1240;">
         <div class="modal-dialog modal-lg" style="max-width: 880px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; padding: 1.75rem; border-radius: 18px; background: var(--white); background: var(--pat-surface, #ffffff); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45); border: 1.5px solid var(--pat-border, #E2E8F0);">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--pat-border); padding-bottom: 1rem; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid var(--pat-border); padding-bottom: 1rem; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(14, 177, 177, 0.12); color: var(--pat-primary); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
                         <i class='bx bx-receipt'></i>

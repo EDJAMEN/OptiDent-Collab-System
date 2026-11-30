@@ -784,6 +784,28 @@
             border: 1.5px solid #FCD34D;
             color: #92400E;
         }
+        @media (max-width: 768px) {
+            .portal-layout {
+                flex-direction: column;
+            }
+            .rec-sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--rec-border);
+                padding: 1rem;
+            }
+            .rec-sidebar .nav-menu {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .rec-main {
+                width: 100%;
+                padding: 1rem;
+            }
+        }
     </style>
     <link rel="stylesheet" href="css/weeklyTraffic.css">
     <link rel="stylesheet" href="css/roleHome.css">
